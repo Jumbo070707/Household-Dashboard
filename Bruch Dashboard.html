@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="sand-light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bruch House</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── SHARED (non-color) ── */
+:root {
+  --ff-d:'Playfair Display',Georgia,serif; --ff-b:'Geist',system-ui,sans-serif;
+  --r:14px; --r-sm:8px; --sh:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.04);
+  --chase:#1d4ed8; --chase-bg:#eff6ff;
+  --meghan:#be185d; --meghan-bg:#fdf2f8;
+  --oliver:#047857; --oliver-bg:#ecfdf5;
+  --matilda:#b45309; --matilda-bg:#fffbeb;
+  --green:#1a7a4a; --green-bg:#edf7f1;
+  --red:#c0392b; --red-bg:#fdf0ee;
+  --amber:#92600a; --amber-bg:#fef9ee;
+  --blue:#1a4a7a; --blue-bg:#edf2f7;
+}
+
+/* ── LIGHT THEMES ── */
+[data-theme="sand-light"]   { --bg:#f7f6f3; --surface:#fff; --border:#e8e6e1; --border-dark:#d4d0c8; --text:#1a1917; --text2:#6b6860; --text3:#a8a49c; --topbar-bg:rgba(247,246,243,.9); }
+[data-theme="slate-light"]  { --bg:#f0f3f8; --surface:#fff; --border:#d8dfe8; --border-dark:#c0cad8; --text:#181c24; --text2:#58627a; --text3:#96a0b4; --topbar-bg:rgba(240,243,248,.9); }
+[data-theme="forest-light"] { --bg:#f0f6f1; --surface:#fff; --border:#d0e6d4; --border-dark:#b8ccbc; --text:#161e18; --text2:#506858; --text3:#8ca290; --topbar-bg:rgba(240,246,241,.9); }
+[data-theme="rose-light"]   { --bg:#f8f2f4; --surface:#fff; --border:#ecdde4; --border-dark:#d6c4cc; --text:#20181a; --text2:#78606a; --text3:#a8949c; --topbar-bg:rgba(248,242,244,.9); }
+[data-theme="dusk-light"]   { --bg:#f2f1f8; --surface:#fff; --border:#ded8ea; --border-dark:#c6bfd8; --text:#1a1820; --text2:#605878; --text3:#9c94b2; --topbar-bg:rgba(242,241,248,.9); }
+
+/* ── DARK THEMES: shared family/status overrides, then neutrals ── */
+[data-theme$="-dark"] {
+  --chase:#60a5fa; --chase-bg:#1a2e50;
+  --meghan:#f472b6; --meghan-bg:#3d1028;
+  --oliver:#34d399; --oliver-bg:#0d2d20;
+  --matilda:#fbbf24; --matilda-bg:#3d2200;
+  --green:#34d17a; --green-bg:#0d2a1a;
+  --red:#e05c4a; --red-bg:#2a1210;
+  --amber:#d4a043; --amber-bg:#2a2010;
+  --blue:#5b9bd5; --blue-bg:#0e1e30;
+}
+[data-theme="sand-dark"]   { --bg:#111110; --surface:#1e1d1b; --border:#2e2c29; --border-dark:#3d3b37; --text:#f0ede8; --text2:#a8a49c; --text3:#6b6860; --topbar-bg:rgba(17,17,16,.9); }
+[data-theme="slate-dark"]  { --bg:#0f1117; --surface:#191d26; --border:#252a38; --border-dark:#333a4e; --text:#e8ecf4; --text2:#8896b4; --text3:#525c72; --topbar-bg:rgba(15,17,23,.9); }
+[data-theme="forest-dark"] { --bg:#0c1410; --surface:#162018; --border:#223222; --border-dark:#304630; --text:#e2f0e4; --text2:#88aa8c; --text3:#506c56; --topbar-bg:rgba(12,20,16,.9); }
+[data-theme="rose-dark"]   { --bg:#170f11; --surface:#231618; --border:#38222a; --border-dark:#4c3040; --text:#f4e8ec; --text2:#b89aa8; --text3:#684e5c; --topbar-bg:rgba(23,15,17,.9); }
+[data-theme="dusk-dark"]   { --bg:#10101a; --surface:#1a1828; --border:#282338; --border-dark:#362e4c; --text:#e8e6f4; --text2:#8680a8; --text3:#524e68; --topbar-bg:rgba(16,16,26,.9); }
+
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--ff-b);min-height:100vh;-webkit-font-smoothing:antialiased;transition:background .2s,color .2s;}
+
+/* TOPBAR */
+.topbar{position:sticky;top:0;z-index:200;background:var(--topbar-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 32px;height:58px;display:flex;align-items:center;gap:24px;}
+.wordmark{font-family:var(--ff-d);font-size:19px;font-weight:500;white-space:nowrap;letter-spacing:-.2px;}
+.wordmark span{color:var(--text3);}
+.tab-nav{display:flex;align-items:center;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none;}
+.tab-nav::-webkit-scrollbar{display:none;}
+.tab-btn{padding:6px 14px;border-radius:20px;border:none;background:transparent;color:var(--text2);font-family:var(--ff-b);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .15s;}
+.tab-btn:hover{color:var(--text);background:var(--border);}
+.tab-btn.active{background:var(--text);color:var(--bg);}
+.topbar-right{display:flex;align-items:center;gap:8px;margin-left:auto;}
+.icon-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--text2);transition:all .15s;}
+.icon-btn:hover{border-color:var(--border-dark);color:var(--text);}
+
+/* LAYOUT */
+.tab-content{display:none;min-height:calc(100vh - 58px);}
+.tab-content.active{display:block;}
+.page{max-width:1240px;margin:0 auto;padding:32px 32px 64px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);padding:24px;}
+.card-sm{padding:18px 20px;}
+.card-title{font-family:var(--ff-d);font-size:17px;font-weight:500;margin-bottom:16px;}
+.card-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.card-title-row .card-title{margin-bottom:0;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r-sm);border:none;cursor:pointer;font-family:var(--ff-b);font-size:13px;font-weight:500;transition:all .15s;white-space:nowrap;}
+.btn-primary{background:var(--text);color:var(--bg);}
+.btn-primary:hover{opacity:.82;}
+.btn-secondary{background:var(--surface);color:var(--text);border:1px solid var(--border);}
+.btn-secondary:hover{border-color:var(--border-dark);}
+.btn-danger{background:var(--red-bg);color:var(--red);}
+.btn-danger:hover{opacity:.8;}
+.btn-sm{padding:5px 11px;font-size:12px;}
+
+/* BADGES & DOTS */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;}
+.badge-chase{background:var(--chase-bg);color:var(--chase);}
+.badge-meghan{background:var(--meghan-bg);color:var(--meghan);}
+.badge-oliver{background:var(--oliver-bg);color:var(--oliver);}
+.badge-matilda{background:var(--matilda-bg);color:var(--matilda);}
+.badge-family{background:var(--border);color:var(--text2);}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.dot-chase{background:var(--chase);} .dot-meghan{background:var(--meghan);} .dot-oliver{background:var(--oliver);} .dot-matilda{background:var(--matilda);}
+
+/* FILTERS */
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
+.filter-pill{padding:5px 14px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;}
+.filter-pill:hover{border-color:var(--border-dark);}
+.filter-pill.active{background:var(--text);color:var(--bg);border-color:var(--text);}
+
+/* OVERVIEW */
+.overview-hero{margin-bottom:24px;}
+.overview-greeting{font-family:var(--ff-d);font-size:28px;font-weight:500;}
+.overview-sub{color:var(--text2);font-size:15px;margin-top:6px;}
+.stat-label{font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;}
+
+/* WEATHER */
+.weather-current{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.weather-icon{font-size:46px;line-height:1;}
+.weather-temp{font-family:var(--ff-d);font-size:34px;font-weight:500;line-height:1;}
+.weather-desc{font-size:13px;color:var(--text2);margin-top:2px;}
+.weather-meta{font-size:11px;color:var(--text3);margin-top:3px;}
+.weather-days{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-top:1px solid var(--border);padding-top:12px;}
+.weather-day{text-align:center;padding:4px;}
+.weather-day-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);}
+.weather-day-icon{font-size:24px;margin:4px 0;}
+.weather-day-temp{font-size:12px;font-weight:600;}
+.weather-day-low{font-size:11px;color:var(--text3);}
+
+/* LEADERBOARD */
+.lb-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.lb-medal{font-size:20px;width:26px;text-align:center;flex-shrink:0;}
+.lb-bar-wrap{flex:1;background:var(--border);border-radius:3px;height:6px;overflow:hidden;}
+.lb-bar{height:100%;border-radius:3px;transition:width .5s;}
+.lb-pts{font-size:13px;font-weight:600;min-width:46px;text-align:right;color:var(--text2);}
+.lb-reset{font-size:11px;color:var(--text3);margin-top:4px;}
+
+/* MESSAGES */
+.msg-item{padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);margin-bottom:8px;}
+.msg-item.pinned{background:var(--amber-bg);border-color:transparent;}
+.msg-header{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.msg-text{font-size:13px;line-height:1.5;}
+.msg-time{font-size:11px;color:var(--text3);margin-top:4px;}
+.msg-action{background:none;border:none;cursor:pointer;color:var(--text3);font-size:13px;padding:2px 4px;border-radius:4px;transition:all .12s;}
+.msg-action:hover{background:var(--border);color:var(--text);}
+
+/* CHORES */
+.chore-list{display:flex;flex-direction:column;gap:2px;}
+.chore-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--r-sm);transition:background .12s;border:1px solid transparent;}
+.chore-item:hover{background:var(--bg);border-color:var(--border);}
+.chore-item.done .chore-name{text-decoration:line-through;color:var(--text3);}
+.chore-check{width:20px;height:20px;border-radius:6px;border:2px solid var(--border-dark);background:transparent;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.chore-check.checked{background:var(--green);border-color:var(--green);}
+.chore-check.checked::after{content:'✓';color:#fff;font-size:12px;font-weight:700;}
+.chore-name{flex:1;font-size:14px;font-weight:500;}
+.chore-freq{font-size:12px;color:var(--text3);}
+.chore-pts-badge{font-size:11px;font-weight:600;color:var(--green);background:var(--green-bg);padding:2px 6px;border-radius:10px;flex-shrink:0;}
+.chore-actions{display:flex;gap:4px;opacity:0;transition:opacity .12s;}
+.chore-item:hover .chore-actions{opacity:1;}
+.action-btn{width:26px;height:26px;border-radius:6px;border:none;background:transparent;cursor:pointer;color:var(--text3);font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .12s;}
+.action-btn:hover{background:var(--border);color:var(--text);}
+.action-btn.del:hover{background:var(--red-bg);color:var(--red);}
+.due-badge{font-size:11px;padding:2px 7px;border-radius:10px;font-weight:600;background:var(--amber-bg);color:var(--amber);flex-shrink:0;}
+
+/* GROCERY */
+.grocery-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:var(--r-sm);transition:background .12s;border:1px solid transparent;}
+.grocery-item:hover{background:var(--bg);border-color:var(--border);}
+.grocery-item.checked .grocery-name{text-decoration:line-through;color:var(--text3);}
+.grocery-check{width:18px;height:18px;border-radius:50%;border:2px solid var(--border-dark);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.grocery-check.checked{background:var(--green);border-color:var(--green);}
+.grocery-check.checked::after{content:'✓';color:#fff;font-size:10px;font-weight:700;}
+.grocery-name{flex:1;font-size:14px;}
+.grocery-qty{font-size:12px;color:var(--text3);}
+.grocery-cat-header{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);padding:14px 14px 6px;border-bottom:1px solid var(--border);margin-bottom:4px;}
+
+/* GROCERY PICKER */
+.gp-search{width:100%;padding:9px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:var(--ff-b);font-size:14px;outline:none;transition:border-color .15s;margin-bottom:12px;display:block;}
+.gp-search:focus{border-color:var(--border-dark);}
+.gp-cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px;padding-bottom:4px;}
+.gp-cats::-webkit-scrollbar{display:none;}
+.gp-cat-pill{padding:4px 10px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .15s;flex-shrink:0;}
+.gp-cat-pill:hover{border-color:var(--border-dark);}
+.gp-cat-pill.active{background:var(--text);color:var(--bg);border-color:var(--text);}
+.gp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-height:252px;overflow-y:auto;margin-bottom:14px;}
+.gp-item{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 8px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--bg);cursor:pointer;font-family:var(--ff-b);transition:all .15s;text-align:center;min-height:64px;}
+.gp-item:hover{border-color:var(--border-dark);background:var(--surface);}
+.gp-item.gp-added{border-color:var(--green);background:var(--green-bg);}
+.gp-item .gp-emoji{font-size:22px;line-height:1;display:block;}
+.gp-item .gp-name{font-size:11px;font-weight:500;color:var(--text);line-height:1.3;}
+.gp-item.gp-added .gp-name{color:var(--green);}
+.gp-check-icon{position:absolute;top:3px;right:5px;font-size:10px;font-weight:700;color:var(--green);}
+.gp-divider{display:flex;align-items:center;gap:8px;margin-bottom:12px;color:var(--text3);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;}
+.gp-divider::before,.gp-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.gp-custom{display:flex;gap:8px;align-items:center;}
+.gp-custom-input{flex:1;min-width:0;width:auto!important;}
+.gp-custom-cat{width:108px!important;flex-shrink:0;}
+
+/* MEALS */
+.meal-week-nav{display:flex;align-items:center;gap:12px;margin-bottom:24px;}
+.meal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;}
+.meal-day-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 12px;}
+.meal-day-card.today-card{border-color:var(--text);border-width:2px;}
+.meal-day-name{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:2px;}
+.meal-day-date{font-family:var(--ff-d);font-size:20px;font-weight:500;margin-bottom:12px;}
+.meal-slot{margin-bottom:10px;}
+.meal-slot-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:4px;}
+.meal-slot-value{font-size:13px;min-height:32px;padding:6px 8px;border-radius:6px;border:1px solid transparent;cursor:pointer;transition:all .12s;line-height:1.4;}
+.meal-slot-value:hover{border-color:var(--border);background:var(--bg);}
+.meal-slot-value.empty{color:var(--text3);font-style:italic;}
+.meal-slot-value.editing{border-color:var(--border-dark)!important;background:var(--surface)!important;}
+
+/* CALENDAR */
+.cal-layout{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start;}
+.cal-header{display:flex;align-items:center;gap:16px;margin-bottom:20px;}
+.cal-month-label{font-family:var(--ff-d);font-size:22px;font-weight:500;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.cal-weekday{text-align:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);padding-bottom:8px;}
+.cal-cell{min-height:80px;border-radius:8px;padding:6px;cursor:pointer;transition:background .12s;border:1px solid transparent;}
+.cal-cell:hover{background:var(--bg);border-color:var(--border);}
+.cal-cell.other-month{opacity:.35;}
+.cal-cell.today-cell{background:var(--bg);border-color:var(--border-dark);}
+.cal-cell.selected-cell{border-color:var(--text);background:var(--bg);}
+.cal-day-num{font-size:13px;font-weight:600;color:var(--text2);}
+.cal-cell.today-cell .cal-day-num{color:var(--text);font-weight:700;}
+.cal-events-dots{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px;}
+.cal-event-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.cal-event-pill{font-size:10px;font-weight:500;padding:1px 5px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:2px;}
+.event-list{display:flex;flex-direction:column;gap:8px;}
+.event-item{display:flex;gap:10px;padding:10px;border-radius:8px;background:var(--bg);border:1px solid var(--border);}
+.event-color-bar{width:3px;border-radius:2px;flex-shrink:0;}
+.event-title{font-size:14px;font-weight:500;}
+.event-meta{font-size:12px;color:var(--text2);margin-top:2px;}
+.event-actions{margin-left:auto;opacity:0;transition:opacity .12s;}
+.event-item:hover .event-actions{opacity:1;}
+
+/* BUDGET */
+.budget-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px;}
+.budget-stat{background:var(--bg);border-radius:var(--r-sm);padding:16px 20px;}
+.budget-stat-label{font-size:12px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+.budget-stat-value{font-family:var(--ff-d);font-size:24px;font-weight:500;}
+.budget-stat-value.positive{color:var(--green);}
+.budget-stat-value.negative{color:var(--red);}
+.progress-bar-wrap{height:6px;background:var(--border);border-radius:3px;margin:12px 0;}
+.progress-bar-fill{height:100%;border-radius:3px;background:var(--green);transition:width .4s;}
+.progress-bar-fill.warning{background:var(--amber);}
+.progress-bar-fill.danger{background:var(--red);}
+.bill-item{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--border);}
+.bill-item:last-child{border-bottom:none;}
+.bill-name{flex:1;font-size:14px;font-weight:500;}
+.bill-amount{font-size:15px;font-weight:600;}
+.bill-due{font-size:12px;color:var(--text3);}
+.bill-paid-toggle{width:44px;height:24px;border-radius:12px;border:2px solid var(--border-dark);background:transparent;cursor:pointer;position:relative;transition:all .2s;flex-shrink:0;}
+.bill-paid-toggle.paid{background:var(--green);border-color:var(--green);}
+.bill-paid-toggle::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--border-dark);transition:all .2s;}
+.bill-paid-toggle.paid::after{left:calc(100% - 18px);background:#fff;}
+.tx-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+.tx-item:last-child{border-bottom:none;}
+.tx-name{flex:1;font-size:14px;}
+.tx-amount{font-size:14px;font-weight:600;}
+.tx-amount.income{color:var(--green);}
+.tx-amount.expense{color:var(--red);}
+.tx-date{font-size:12px;color:var(--text3);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-overlay.open{opacity:1;pointer-events:auto;}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.2);padding:28px;width:100%;max-width:460px;transform:translateY(12px);transition:transform .2s;}
+.modal-overlay.open .modal-box{transform:translateY(0);}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.modal-title{font-family:var(--ff-d);font-size:19px;font-weight:500;}
+.modal-close{width:30px;height:30px;border-radius:6px;border:none;background:transparent;cursor:pointer;color:var(--text3);font-size:20px;display:flex;align-items:center;justify-content:center;transition:all .12s;}
+.modal-close:hover{background:var(--border);color:var(--text);}
+
+/* FORMS */
+.form-group{margin-bottom:16px;}
+.form-label{display:block;font-size:13px;font-weight:500;color:var(--text2);margin-bottom:6px;}
+.form-input,.form-select,.form-textarea{width:100%;padding:10px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:var(--ff-b);font-size:14px;outline:none;transition:border-color .15s;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--border-dark);}
+.form-textarea{resize:vertical;min-height:80px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;}
+
+/* SETTINGS */
+.settings-overlay{position:fixed;inset:0;z-index:300;opacity:0;pointer-events:none;transition:opacity .25s;}
+.settings-overlay.open{opacity:1;pointer-events:auto;}
+.settings-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.32);}
+.settings-drawer{position:absolute;top:0;right:0;bottom:0;width:380px;background:var(--surface);border-left:1px solid var(--border);transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);overflow-y:auto;padding:28px 24px 48px;}
+.settings-overlay.open .settings-drawer{transform:translateX(0);}
+.settings-title{font-family:var(--ff-d);font-size:20px;font-weight:500;}
+.settings-section{margin-bottom:28px;}
+.settings-section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--text3);margin-bottom:12px;}
+.theme-picker-header{display:grid;grid-template-columns:76px 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px;}
+.theme-picker-header span{font-size:11px;font-weight:700;color:var(--text3);text-align:center;text-transform:uppercase;letter-spacing:.06em;}
+.theme-picker-row{display:grid;grid-template-columns:76px 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px;}
+.theme-picker-name{font-size:13px;font-weight:500;color:var(--text2);}
+.theme-swatch{height:44px;border-radius:10px;cursor:pointer;border:2px solid transparent;transition:all .15s;display:flex;align-items:center;justify-content:center;}
+.theme-swatch:hover{transform:scale(1.05);}
+.theme-swatch.active{border-color:var(--text);}
+.theme-swatch-check{font-size:17px;font-weight:700;opacity:0;transition:opacity .15s;text-shadow:0 1px 4px rgba(0,0,0,.5);}
+.theme-swatch.active .theme-swatch-check{opacity:1;}
+.member-name-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.member-name-input{flex:1;padding:7px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:var(--ff-b);font-size:13px;font-weight:500;outline:none;}
+.member-name-input:focus{border-color:var(--border-dark);}
+.settings-toggle-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);}
+.settings-toggle-row:last-child{border-bottom:none;}
+.settings-toggle-label{font-size:14px;font-weight:500;}
+.toggle-switch{width:44px;height:24px;border-radius:12px;border:2px solid var(--border-dark);background:transparent;cursor:pointer;position:relative;transition:all .2s;flex-shrink:0;}
+.toggle-switch.on{background:var(--green);border-color:var(--green);}
+.toggle-switch::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--border-dark);transition:all .2s;}
+.toggle-switch.on::after{left:calc(100% - 18px);background:#fff;}
+
+/* MISC */
+.section-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.section-title{font-family:var(--ff-d);font-size:22px;font-weight:500;}
+.section-actions{display:flex;gap:8px;}
+.empty{text-align:center;padding:28px 16px;color:var(--text3);}
+.empty-icon{font-size:30px;margin-bottom:8px;}
+.empty-msg{font-size:13px;}
+
+@media(max-width:1000px){.grid3{grid-template-columns:1fr 1fr;}.cal-layout{grid-template-columns:1fr;}.meal-grid{grid-template-columns:repeat(4,1fr);}.budget-summary{grid-template-columns:1fr 1fr;}}
+@media(max-width:640px){.page{padding:20px 16px 48px;}.topbar{padding:0 16px;}.grid3,.grid2{grid-template-columns:1fr;}.meal-grid{grid-template-columns:repeat(2,1fr);}.form-row{grid-template-columns:1fr;}.settings-drawer{width:100%;}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wordmark">Bruch <span>House</span></div>
+  <nav class="tab-nav" id="tabNav">
+    <button class="tab-btn active" data-tab="overview">Today</button>
+    <button class="tab-btn" data-tab="chores">Chores</button>
+    <button class="tab-btn" data-tab="grocery">Grocery</button>
+    <button class="tab-btn" data-tab="meals">Meals</button>
+    <button class="tab-btn" data-tab="calendar">Calendar</button>
+    <button class="tab-btn" data-tab="budget">Money</button>
+  </nav>
+  <div class="topbar-right">
+    <button class="icon-btn" id="settingsBtn" title="Settings">⚙️</button>
+  </div>
+</div>
+
+<!-- TODAY -->
+<div class="tab-content active" id="tab-overview">
+  <div class="page">
+    <div class="overview-hero">
+      <div class="overview-greeting" id="greeting"></div>
+      <div class="overview-sub" id="clockLine"></div>
+    </div>
+    <div class="grid3" id="overviewTop"></div>
+    <div class="grid3" id="overviewCards"></div>
+    <div class="grid2" id="overviewLower"></div>
+  </div>
+</div>
+
+<!-- CHORES -->
+<div class="tab-content" id="tab-chores">
+  <div class="page">
+    <div class="section-row">
+      <div class="section-title">Chores</div>
+      <div class="section-actions">
+        <button class="btn btn-secondary btn-sm" id="resetChoresBtn">Reset Done</button>
+        <button class="btn btn-primary" onclick="openAddChore()">+ Add Chore</button>
+      </div>
+    </div>
+    <div class="filter-row" id="choreFilter"></div>
+    <div id="choreList"></div>
+  </div>
+</div>
+
+<!-- GROCERY -->
+<div class="tab-content" id="tab-grocery">
+  <div class="page">
+    <div class="section-row">
+      <div class="section-title">Grocery List</div>
+      <div class="section-actions">
+        <button class="btn btn-secondary btn-sm" id="clearCheckedBtn">Clear Checked</button>
+        <button class="btn btn-primary" onclick="openAddGrocery()">+ Add Item</button>
+      </div>
+    </div>
+    <div class="filter-row" id="groceryFilter"></div>
+    <div class="card" style="padding:8px 0;"><div id="groceryList"></div></div>
+  </div>
+</div>
+
+<!-- MEALS -->
+<div class="tab-content" id="tab-meals">
+  <div class="page">
+    <div class="section-row"><div class="section-title">Meal Plan</div></div>
+    <div class="meal-week-nav">
+      <button class="btn btn-secondary btn-sm" id="prevWeekBtn">← Prev</button>
+      <span style="font-size:15px;font-weight:500;" id="weekLabel"></span>
+      <button class="btn btn-secondary btn-sm" id="nextWeekBtn">Next →</button>
+      <button class="btn btn-secondary btn-sm" id="thisWeekBtn">This Week</button>
+    </div>
+    <div class="meal-grid" id="mealGrid"></div>
+  </div>
+</div>
+
+<!-- CALENDAR -->
+<div class="tab-content" id="tab-calendar">
+  <div class="page">
+    <div class="section-row">
+      <div class="section-title">Calendar</div>
+      <button class="btn btn-primary" onclick="openAddEvent()">+ Add Event</button>
+    </div>
+    <div class="cal-layout">
+      <div>
+        <div class="cal-header">
+          <button class="btn btn-secondary btn-sm" id="prevMonthBtn">←</button>
+          <div class="cal-month-label" id="calMonthLabel"></div>
+          <button class="btn btn-secondary btn-sm" id="nextMonthBtn">→</button>
+          <button class="btn btn-secondary btn-sm" id="todayMonthBtn">Today</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title-row"><div class="card-title" id="calSidebarTitle">Upcoming</div></div>
+          <div id="calEventList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BUDGET -->
+<div class="tab-content" id="tab-budget">
+  <div class="page">
+    <div class="section-row">
+      <div class="section-title">Money</div>
+      <div class="section-actions">
+        <button class="btn btn-secondary" onclick="openAddTransaction()">+ Transaction</button>
+        <button class="btn btn-primary" onclick="openAddBill()">+ Bill</button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="budget-summary" id="budgetSummary"></div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="budgetBar"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text3);"><span id="budgetBarLeft"></span><span id="budgetBarRight"></span></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><div class="card-title-row"><div class="card-title">Bills</div><div style="font-size:12px;color:var(--text3);" id="billsPaidLabel"></div></div><div id="billsList"></div></div>
+      <div class="card"><div class="card-title-row"><div class="card-title">Transactions</div></div><div id="transactionList"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="handleModalClick(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle"></div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- SETTINGS DRAWER -->
+<div class="settings-overlay" id="settingsOverlay">
+  <div class="settings-backdrop" onclick="closeSettings()"></div>
+  <div class="settings-drawer">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;">
+      <div class="settings-title">Settings</div>
+      <button class="modal-close" onclick="closeSettings()">×</button>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">Theme</div>
+      <div id="themePicker"></div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">Family Nicknames</div>
+      <div id="memberNameFields"></div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:6px;" onclick="saveMemberNames()">Save Names</button>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">Weather</div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label">Your city</label>
+        <div style="display:flex;gap:8px;">
+          <input class="form-input" id="weatherCityInput" placeholder="e.g. Columbus, OH">
+          <button class="btn btn-secondary btn-sm" onclick="saveWeatherCity()" style="flex-shrink:0;">Save</button>
+        </div>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">Preferences</div>
+      <div class="settings-toggle-row">
+        <div class="settings-toggle-label">Week starts Monday</div>
+        <button class="toggle-switch" id="weekStartToggle" onclick="toggleWeekStart()"></button>
+      </div>
+      <div class="settings-toggle-row">
+        <div class="settings-toggle-label">Currency</div>
+        <select class="form-select" id="currencySelect" style="width:90px;padding:6px 10px;" onchange="saveCurrency(this.value)">
+          <option value="$">$ USD</option><option value="€">€ EUR</option><option value="£">£ GBP</option>
+          <option value="¥">¥ JPY</option><option value="C$">C$ CAD</option><option value="A$">A$ AUD</option>
+        </select>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">Data</div>
+      <button class="btn btn-danger btn-sm" onclick="confirmResetData()">Reset All Data</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── CONSTANTS ────────────────────────────────────────────────
+const MEMBERS = ['Chase','Meghan','Oliver','Matilda'];
+const CHORE_FREQS = ['Daily','Weekdays','Weekly','Bi-weekly','Monthly','One-time'];
+const CHORE_PTS = {Daily:5,Weekdays:5,Weekly:15,'Bi-weekly':20,Monthly:30,'One-time':50};
+const GROCERY_CATS = ['Produce','Dairy','Meat & Seafood','Bakery','Pantry','Frozen','Beverages','Household','Other'];
+const GROCERY_SUGGESTIONS = {
+  'Produce':[{e:'🍎',n:'Apples'},{e:'🍌',n:'Bananas'},{e:'🍊',n:'Oranges'},{e:'🍋',n:'Lemons'},{e:'🍓',n:'Strawberries'},{e:'🫐',n:'Blueberries'},{e:'🍇',n:'Grapes'},{e:'🥑',n:'Avocados'},{e:'🍅',n:'Tomatoes'},{e:'🥦',n:'Broccoli'},{e:'🥬',n:'Spinach'},{e:'🥬',n:'Lettuce'},{e:'🥕',n:'Carrots'},{e:'🥒',n:'Cucumbers'},{e:'🫑',n:'Bell Peppers'},{e:'🧅',n:'Onions'},{e:'🧄',n:'Garlic'},{e:'🥔',n:'Potatoes'},{e:'🍠',n:'Sweet Potatoes'},{e:'🍄',n:'Mushrooms'},{e:'🌽',n:'Corn'},{e:'🍋',n:'Limes'},{e:'🍉',n:'Watermelon'},{e:'🍑',n:'Peaches'}],
+  'Dairy':[{e:'🥛',n:'Milk'},{e:'🥚',n:'Eggs'},{e:'🧈',n:'Butter'},{e:'🧀',n:'Cheddar'},{e:'🧀',n:'Mozzarella'},{e:'🧀',n:'Parmesan'},{e:'🧀',n:'Cream Cheese'},{e:'🥛',n:'Sour Cream'},{e:'🥛',n:'Heavy Cream'},{e:'🍶',n:'Greek Yogurt'},{e:'🍶',n:'Yogurt'},{e:'🥛',n:'Half and Half'},{e:'🥛',n:'Oat Milk'},{e:'🥛',n:'Almond Milk'}],
+  'Meat & Seafood':[{e:'🍗',n:'Chicken Breast'},{e:'🥩',n:'Ground Beef'},{e:'🥩',n:'Steak'},{e:'🥩',n:'Pork Chops'},{e:'🥓',n:'Bacon'},{e:'🐟',n:'Salmon'},{e:'🦐',n:'Shrimp'},{e:'🐟',n:'Tuna'},{e:'🍗',n:'Chicken Thighs'},{e:'🌭',n:'Sausage'},{e:'🌭',n:'Hot Dogs'},{e:'🥩',n:'Ground Turkey'}],
+  'Bakery':[{e:'🍞',n:'Bread'},{e:'🥯',n:'Bagels'},{e:'🍞',n:'English Muffins'},{e:'🫓',n:'Tortillas'},{e:'🥐',n:'Croissants'},{e:'🧁',n:'Muffins'},{e:'🫓',n:'Pita Bread'},{e:'🍞',n:'Sourdough'},{e:'🍔',n:'Buns'}],
+  'Pantry':[{e:'🍝',n:'Pasta'},{e:'🍚',n:'Rice'},{e:'🫙',n:'Olive Oil'},{e:'🧂',n:'Salt'},{e:'🫙',n:'Black Pepper'},{e:'🫙',n:'Sugar'},{e:'🫙',n:'Flour'},{e:'🥫',n:'Canned Tomatoes'},{e:'🫙',n:'Chicken Broth'},{e:'🥜',n:'Peanut Butter'},{e:'🍯',n:'Honey'},{e:'🥣',n:'Cereal'},{e:'🥣',n:'Oats'},{e:'🥨',n:'Chips'},{e:'🍘',n:'Crackers'},{e:'🫘',n:'Beans'},{e:'🌾',n:'Quinoa'}],
+  'Frozen':[{e:'🍕',n:'Frozen Pizza'},{e:'🍦',n:'Ice Cream'},{e:'🥦',n:'Frozen Veggies'},{e:'🍟',n:'Frozen Fries'},{e:'🫘',n:'Edamame'},{e:'🍓',n:'Frozen Berries'},{e:'🦐',n:'Frozen Shrimp'},{e:'🧇',n:'Frozen Waffles'}],
+  'Beverages':[{e:'☕',n:'Coffee'},{e:'🍵',n:'Tea'},{e:'🍊',n:'Orange Juice'},{e:'💧',n:'Sparkling Water'},{e:'🥤',n:'Soda'},{e:'🍷',n:'Wine'},{e:'🍺',n:'Beer'},{e:'🧃',n:'Kombucha'},{e:'🥥',n:'Coconut Water'}],
+  'Household':[{e:'🧻',n:'Paper Towels'},{e:'🧻',n:'Toilet Paper'},{e:'🧴',n:'Dish Soap'},{e:'🧺',n:'Laundry Detergent'},{e:'🗑️',n:'Trash Bags'},{e:'🧽',n:'Sponges'},{e:'🧴',n:'Hand Soap'},{e:'🧴',n:'Shampoo'},{e:'🪥',n:'Toothpaste'}],
+  'Other':[{e:'🐾',n:'Pet Food'},{e:'💊',n:'Vitamins'},{e:'🔋',n:'Batteries'},{e:'💐',n:'Flowers'}]
+};
+const THEME_DEFS = [
+  {name:'Sand',   id:'sand',   lBg:'#f0ebe3,#c8bfb0', dBg:'#111110,#2e2c29', lCk:'#1a1917', dCk:'#f0ede8'},
+  {name:'Slate',  id:'slate',  lBg:'#e4eaf6,#b0bcd4', dBg:'#0f1117,#252a38', lCk:'#181c24', dCk:'#e8ecf4'},
+  {name:'Forest', id:'forest', lBg:'#d4eeda,#9cc4a4', dBg:'#0c1410,#223222', lCk:'#161e18', dCk:'#e2f0e4'},
+  {name:'Rose',   id:'rose',   lBg:'#f4d8e2,#d8a0b4', dBg:'#170f11,#38222a', lCk:'#20181a', dCk:'#f4e8ec'},
+  {name:'Dusk',   id:'dusk',   lBg:'#e0d8f4,#b4acd8', dBg:'#10101a,#282338', lCk:'#1a1820', dCk:'#e8e6f4'},
+];
+
+// ─── DEFAULT DATA ─────────────────────────────────────────────
+const DEFAULT_DATA = {
+  chores:[
+    {id:'c1',name:'Take out trash',assignee:'Chase',frequency:'Weekly',dayOfWeek:1,lastCompleted:null},
+    {id:'c2',name:'Vacuum living room',assignee:'Meghan',frequency:'Weekly',dayOfWeek:6,lastCompleted:null},
+    {id:'c3',name:'Wash dishes',assignee:'Oliver',frequency:'Daily',lastCompleted:null},
+    {id:'c4',name:'Feed pets',assignee:'Matilda',frequency:'Daily',lastCompleted:null},
+    {id:'c5',name:'Laundry',assignee:'Chase',frequency:'Weekly',dayOfWeek:0,lastCompleted:null},
+    {id:'c6',name:'Clean bathrooms',assignee:'Meghan',frequency:'Weekly',dayOfWeek:6,lastCompleted:null},
+    {id:'c7',name:'Set table for dinner',assignee:'Oliver',frequency:'Daily',lastCompleted:null},
+    {id:'c8',name:'Tidy bedroom',assignee:'Matilda',frequency:'Daily',lastCompleted:null},
+  ],
+  grocery:[
+    {id:'g1',name:'Milk',category:'Dairy',quantity:'1 gallon',checked:false},
+    {id:'g2',name:'Eggs',category:'Dairy',quantity:'1 dozen',checked:false},
+    {id:'g3',name:'Chicken breast',category:'Meat & Seafood',quantity:'2 lbs',checked:false},
+    {id:'g4',name:'Bananas',category:'Produce',quantity:'1 bunch',checked:false},
+    {id:'g5',name:'Bread',category:'Bakery',quantity:'1 loaf',checked:false},
+  ],
+  meals:{},events:[],
+  budget:{monthlyIncome:8000,bills:[
+    {id:'b1',name:'Mortgage',amount:2100,dueDay:1,paid:false,category:'Housing'},
+    {id:'b2',name:'Car Insurance',amount:180,dueDay:15,paid:false,category:'Auto'},
+    {id:'b3',name:'Electric',amount:140,dueDay:20,paid:false,category:'Utilities'},
+    {id:'b4',name:'Internet',amount:75,dueDay:10,paid:true,category:'Utilities'},
+    {id:'b5',name:'Streaming',amount:45,dueDay:5,paid:true,category:'Entertainment'},
+  ],transactions:[]},
+  points:{Chase:{week:0,allTime:0,weekOf:null},Meghan:{week:0,allTime:0,weekOf:null},Oliver:{week:0,allTime:0,weekOf:null},Matilda:{week:0,allTime:0,weekOf:null}},
+  messages:[],
+};
+const DEFAULT_SETTINGS = {theme:'sand-light',weekStartMonday:true,currency:'$',weatherCity:'',memberNames:{Chase:'Chase',Meghan:'Meghan',Oliver:'Ollie',Matilda:'Matilda'}};
+
+// ─── LOAD / SAVE ──────────────────────────────────────────────
+function loadData(){
+  try{const d=JSON.parse(localStorage.getItem('bruch-v3')||'null');if(!d)return JSON.parse(JSON.stringify(DEFAULT_DATA));if(!d.points)d.points=JSON.parse(JSON.stringify(DEFAULT_DATA.points));if(!d.messages)d.messages=[];if(!d.budget.transactions)d.budget.transactions=[];return d;}
+  catch{return JSON.parse(JSON.stringify(DEFAULT_DATA));}
+}
+function saveData(){localStorage.setItem('bruch-v3',JSON.stringify(DATA));}
+function loadSettings(){
+  try{const s={...DEFAULT_SETTINGS,...JSON.parse(localStorage.getItem('bruch-settings4')||'{}')};if(!s.memberNames)s.memberNames={...DEFAULT_SETTINGS.memberNames};MEMBERS.forEach(m=>{if(!s.memberNames[m])s.memberNames[m]=m;});return s;}
+  catch{return{...DEFAULT_SETTINGS,memberNames:{...DEFAULT_SETTINGS.memberNames}};}
+}
+function saveSettings(){localStorage.setItem('bruch-settings4',JSON.stringify(SETTINGS));}
+
+let DATA=loadData(), SETTINGS=loadSettings();
+
+// ─── UTILS ────────────────────────────────────────────────────
+function uid(){return Math.random().toString(36).slice(2,9);}
+function toDateStr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmt(a){return SETTINGS.currency+Math.abs(a).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function dn(m){return SETTINGS.memberNames[m]||m;}
+function personClass(p){const k=(p||'').toLowerCase();return['chase','meghan','oliver','matilda'].includes(k)?'badge-'+k:'badge-family';}
+function personDot(p){const k=(p||'').toLowerCase();const ok=['chase','meghan','oliver','matilda'].includes(k);return`<span class="dot ${ok?'dot-'+k:'dot-chase'}"></span>`;}
+function personColor(p){return{Chase:'var(--chase)',Meghan:'var(--meghan)',Oliver:'var(--oliver)',Matilda:'var(--matilda)',Family:'var(--text3)'}[p]||'var(--text3)';}
+function timeAgo(ts){const d=Date.now()-ts;if(d<60000)return'Just now';if(d<3600000)return Math.floor(d/60000)+'m ago';if(d<86400000)return Math.floor(d/3600000)+'h ago';if(d<604800000)return Math.floor(d/86400000)+'d ago';return new Date(ts).toLocaleDateString('en-US',{month:'short',day:'numeric'});}
+function getWeekMonday(){const t=new Date(),dow=t.getDay(),m=new Date(t);m.setDate(t.getDate()-dow+(dow===0?-6:1));return toDateStr(m);}
+
+// ─── THEME SYSTEM ─────────────────────────────────────────────
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme',SETTINGS.theme);
+  const ws=document.getElementById('weekStartToggle');if(ws)ws.classList.toggle('on',SETTINGS.weekStartMonday);
+  const cs=document.getElementById('currencySelect');if(cs)cs.value=SETTINGS.currency;
+  const wc=document.getElementById('weatherCityInput');if(wc)wc.value=SETTINGS.weatherCity||'';
+}
+function setTheme(id){SETTINGS.theme=id;saveSettings();applyTheme();renderThemePicker();}
+function toggleWeekStart(){SETTINGS.weekStartMonday=!SETTINGS.weekStartMonday;saveSettings();applyTheme();renderMeals();}
+function saveCurrency(v){SETTINGS.currency=v;saveSettings();renderBudget();}
+function saveWeatherCity(){const v=document.getElementById('weatherCityInput').value.trim();SETTINGS.weatherCity=v;saveSettings();localStorage.removeItem('bruch-weather');closeSettings();renderOverview();}
+
+function renderThemePicker(){
+  document.getElementById('themePicker').innerHTML=
+    `<div class="theme-picker-header"><span></span><span>☀️ Light</span><span>🌙 Dark</span></div>`+
+    THEME_DEFS.map(t=>`<div class="theme-picker-row">
+      <span class="theme-picker-name">${t.name}</span>
+      <div class="theme-swatch${SETTINGS.theme===t.id+'-light'?' active':''}" onclick="setTheme('${t.id}-light')" style="background:linear-gradient(135deg,${t.lBg});"><div class="theme-swatch-check" style="color:${t.lCk};">✓</div></div>
+      <div class="theme-swatch${SETTINGS.theme===t.id+'-dark'?' active':''}" onclick="setTheme('${t.id}-dark')" style="background:linear-gradient(135deg,${t.dBg});"><div class="theme-swatch-check" style="color:${t.dCk};">✓</div></div>
+    </div>`).join('');
+}
+
+function renderMemberNameFields(){
+  document.getElementById('memberNameFields').innerHTML=MEMBERS.map(m=>`
+    <div class="member-name-row">
+      <span class="dot" style="background:${personColor(m)};width:10px;height:10px;border-radius:50%;flex-shrink:0;"></span>
+      <span style="font-size:12px;color:var(--text3);width:54px;flex-shrink:0;">${m}</span>
+      <input class="member-name-input" id="mn-${m}" value="${dn(m)}" placeholder="${m}">
+    </div>`).join('');
+}
+function saveMemberNames(){MEMBERS.forEach(m=>{const el=document.getElementById('mn-'+m);if(el)SETTINGS.memberNames[m]=el.value.trim()||m;});saveSettings();renderChoreFilter();renderChoreList();renderCalendar();renderOverview();}
+function confirmResetData(){if(!confirm('Reset ALL data? This cannot be undone.'))return;DATA=JSON.parse(JSON.stringify(DEFAULT_DATA));saveData();renderOverview();renderChoreFilter();renderChoreList();renderGroceryFilter();renderGroceryList();renderMeals();renderCalendar();renderBudget();}
+
+// ─── SETTINGS ─────────────────────────────────────────────────
+document.getElementById('settingsBtn').addEventListener('click',()=>{renderThemePicker();renderMemberNameFields();applyTheme();document.getElementById('settingsOverlay').classList.add('open');});
+function closeSettings(){document.getElementById('settingsOverlay').classList.remove('open');}
+
+// ─── TABS ─────────────────────────────────────────────────────
+document.getElementById('tabNav').addEventListener('click',e=>{
+  const btn=e.target.closest('.tab-btn');if(!btn)return;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  if(btn.dataset.tab==='overview')renderOverview();
+});
+function switchTab(n){document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===n));document.querySelectorAll('.tab-content').forEach(t=>t.classList.toggle('active',t.id==='tab-'+n));if(n==='overview')renderOverview();}
+
+// ─── CLOCK ────────────────────────────────────────────────────
+function updateClock(){const now=new Date(),h=now.getHours();document.getElementById('greeting').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Bruch family';document.getElementById('clockLine').textContent=now.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' · '+now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});}
+updateClock();setInterval(updateClock,30000);
+
+// ─── WEATHER ──────────────────────────────────────────────────
+function wmoIcon(c){if(c===0)return'☀️';if(c<=1)return'🌤️';if(c<=2)return'⛅';if(c<=3)return'☁️';if(c<=48)return'🌫️';if(c<=57)return'🌦️';if(c<=67)return'🌧️';if(c<=77)return'❄️';if(c<=82)return'🌦️';if(c<=86)return'🌨️';return'⛈️';}
+function wmoDesc(c){if(c===0)return'Clear';if(c<=1)return'Mostly Clear';if(c<=2)return'Partly Cloudy';if(c<=3)return'Overcast';if(c<=48)return'Foggy';if(c<=57)return'Drizzle';if(c<=67)return'Rain';if(c<=77)return'Snow';if(c<=82)return'Showers';if(c<=86)return'Snow Showers';return'Thunderstorm';}
+
+async function fetchWeather(){
+  const city=(SETTINGS.weatherCity||'').trim();if(!city)return null;
+  try{const c=JSON.parse(localStorage.getItem('bruch-weather')||'null');if(c&&c.city===city&&Date.now()-c.fetchedAt<3600000)return c;}catch{}
+  try{
+    let gr=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&format=json`);
+    let gd=await gr.json();
+    if(!gd.results?.length&&city.includes(',')){const cityOnly=city.split(',')[0].trim();gr=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityOnly)}&count=1&format=json`);gd=await gr.json();}
+    if(!gd.results?.length)return{error:'City not found'};
+    const{latitude:lat,longitude:lon,name,admin1}=gd.results[0];
+    const wr=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&wind_speed_unit=mph&forecast_days=3&timezone=auto`);
+    const w=await wr.json();
+    const result={city,locationName:`${name}${admin1?', '+admin1:''}`,current:{temp:Math.round(w.current.temperature_2m),code:w.current.weather_code,wind:Math.round(w.current.wind_speed_10m),humidity:w.current.relative_humidity_2m},daily:w.daily.time.slice(0,3).map((date,i)=>({date,code:w.daily.weather_code[i],high:Math.round(w.daily.temperature_2m_max[i]),low:Math.round(w.daily.temperature_2m_min[i])})),fetchedAt:Date.now()};
+    localStorage.setItem('bruch-weather',JSON.stringify(result));return result;
+  }catch{return{error:'Failed to load'};}
+}
+
+async function renderWeatherCard(){
+  const el=document.getElementById('weatherCard');if(!el)return;
+  if(!SETTINGS.weatherCity){el.innerHTML=`<div class="stat-label">Weather</div><div class="empty" style="padding:22px 0;"><div class="empty-icon">🌤️</div><div class="empty-msg">Set your city in ⚙️ Settings</div></div>`;return;}
+  el.innerHTML=`<div class="stat-label">Weather</div><div style="text-align:center;color:var(--text3);padding:22px 0;font-size:14px;">Loading…</div>`;
+  const data=await fetchWeather();
+  if(!data||data.error){el.innerHTML=`<div class="stat-label">Weather</div><div style="font-size:13px;color:var(--text3);padding:8px 0;">${data?.error||'Error'} — <span style="cursor:pointer;text-decoration:underline;" onclick="localStorage.removeItem('bruch-weather');renderWeatherCard()">Retry</span></div>`;return;}
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const dayLabels=data.daily.map((d,i)=>i===0?'Today':days[new Date(d.date+'T12:00:00').getDay()]);
+  el.innerHTML=`
+    <div class="stat-label">Weather · ${data.locationName}</div>
+    <div class="weather-current">
+      <div class="weather-icon">${wmoIcon(data.current.code)}</div>
+      <div><div class="weather-temp">${data.current.temp}°F</div><div class="weather-desc">${wmoDesc(data.current.code)}</div><div class="weather-meta">💨 ${data.current.wind} mph &nbsp;💧 ${data.current.humidity}%</div></div>
+    </div>
+    <div class="weather-days">${data.daily.map((d,i)=>`<div class="weather-day"><div class="weather-day-label">${dayLabels[i]}</div><div class="weather-day-icon">${wmoIcon(d.code)}</div><div class="weather-day-temp">${d.high}°</div><div class="weather-day-low">${d.low}°</div></div>`).join('')}</div>`;
+}
+
+// ─── POINTS / LEADERBOARD ─────────────────────────────────────
+function ensurePointsReset(){
+  const monday=getWeekMonday();
+  MEMBERS.forEach(m=>{if(!DATA.points[m])DATA.points[m]={week:0,allTime:0,weekOf:null};if(DATA.points[m].weekOf!==monday){DATA.points[m].week=0;DATA.points[m].weekOf=monday;}});
+}
+function leaderboardHTML(){
+  ensurePointsReset();
+  const ranked=MEMBERS.map(m=>({m,pts:DATA.points[m]?.week||0})).sort((a,b)=>b.pts-a.pts);
+  const maxPts=Math.max(...ranked.map(r=>r.pts),1);
+  const medals=['🥇','🥈','🥉',''];
+  return ranked.map((r,i)=>`<div class="lb-row"><span class="lb-medal">${medals[i]}</span><span class="badge ${personClass(r.m)}">${personDot(r.m)} ${dn(r.m)}</span><div class="lb-bar-wrap"><div class="lb-bar" style="width:${(r.pts/maxPts*100).toFixed(1)}%;background:${personColor(r.m)};"></div></div><span class="lb-pts">${r.pts}pts</span></div>`).join('')+`<div class="lb-reset">Resets every Monday · Complete chores to earn points</div>`;
+}
+
+// ─── MESSAGES ─────────────────────────────────────────────────
+function messagesHTML(){
+  const sorted=[...DATA.messages].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||b.createdAt-a.createdAt).slice(0,8);
+  if(!sorted.length)return`<div class="empty" style="padding:18px 0;"><div class="empty-icon">📋</div><div class="empty-msg">No notes yet — post one!</div></div>`;
+  return sorted.map(msg=>`<div class="msg-item${msg.pinned?' pinned':''}"><div class="msg-header">${msg.pinned?'<span style="font-size:13px;">📌</span>':''}<span class="badge ${personClass(msg.author)}">${personDot(msg.author)} ${dn(msg.author)}</span><span style="flex:1;"></span><button class="msg-action" onclick="togglePin('${msg.id}')" title="${msg.pinned?'Unpin':'Pin'}">${msg.pinned?'📍':'📌'}</button><button class="msg-action" onclick="dismissMsg('${msg.id}')">×</button></div><div class="msg-text">${msg.text}</div><div class="msg-time">${timeAgo(msg.createdAt)}</div></div>`).join('');
+}
+function togglePin(id){const m=DATA.messages.find(m=>m.id===id);if(m){m.pinned=!m.pinned;saveData();const mc=document.getElementById('msgContent');if(mc)mc.innerHTML=messagesHTML();}}
+function dismissMsg(id){DATA.messages=DATA.messages.filter(m=>m.id!==id);saveData();const mc=document.getElementById('msgContent');if(mc)mc.innerHTML=messagesHTML();}
+function openAddMessage(){
+  openModal('New Note',`<form id="mForm">
+    <div class="form-group"><label class="form-label">Message</label><textarea class="form-textarea" name="text" placeholder="e.g. Soccer practice moved to 5pm" required></textarea></div>
+    <div class="form-group"><label class="form-label">From</label><select class="form-select" name="author">${MEMBERS.map(m=>`<option value="${m}">${dn(m)}</option>`).join('')}<option value="Family">Family</option></select></div>
+    <div class="form-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Post Note</button></div>
+  </form>`);
+  document.getElementById('mForm').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);DATA.messages.unshift({id:uid(),text:fd.get('text'),author:fd.get('author'),createdAt:Date.now(),pinned:false});saveData();closeModal();const mc=document.getElementById('msgContent');if(mc)mc.innerHTML=messagesHTML();};
+}
+
+// ─── OVERVIEW ─────────────────────────────────────────────────
+function renderOverview(){
+  const today=new Date(),todayStr=toDateStr(today);
+  // Row 1: Weather | Leaderboard | Message Board
+  document.getElementById('overviewTop').innerHTML=`
+    <div class="card card-sm" id="weatherCard"></div>
+    <div class="card card-sm"><div class="stat-label">🏆 This Week</div><div id="leaderboardContent">${leaderboardHTML()}</div></div>
+    <div class="card card-sm"><div class="card-title-row" style="margin-bottom:10px;"><div class="stat-label" style="margin-bottom:0;">📌 Family Board</div><button class="btn btn-secondary btn-sm" onclick="openAddMessage()">+ Note</button></div><div id="msgContent">${messagesHTML()}</div></div>`;
+  renderWeatherCard();
+  // Row 2: Meals | Chores | Bills
+  const dueChores=DATA.chores.filter(c=>isChoreDueToday(c));
+  const choresHTML=MEMBERS.map(m=>{const mine=dueChores.filter(c=>c.assignee===m);return`<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);"><span class="badge ${personClass(m)}">${personDot(m)} ${dn(m)}</span><span style="font-size:14px;font-weight:600;color:${mine.length?'var(--amber)':'var(--green)'};">${mine.length} due</span></div>`;}).join('');
+  const meals=DATA.meals[todayStr]||{};
+  const mealsHTML=['Breakfast','Lunch','Dinner'].map(s=>`<div style="margin-bottom:10px;"><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:3px;">${s}</div><div style="font-size:14px;color:${meals[s.toLowerCase()]?'var(--text)':'var(--text3)'};">${meals[s.toLowerCase()]||'Not planned'}</div></div>`).join('');
+  const dom=today.getDate(),dueSoon=DATA.budget.bills.filter(b=>!b.paid&&b.dueDay>=dom&&b.dueDay<=dom+7);
+  const billsHTML=dueSoon.length?dueSoon.map(b=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);"><span style="font-size:14px;">${b.name}</span><div style="text-align:right;"><div style="font-size:14px;font-weight:600;">${fmt(b.amount)}</div><div style="font-size:11px;color:var(--amber);">Due day ${b.dueDay}</div></div></div>`).join(''):`<div style="font-size:13px;color:var(--text3);padding:8px 0;">No bills due in the next 7 days</div>`;
+  document.getElementById('overviewCards').innerHTML=`
+    <div class="card card-sm"><div class="stat-label">Today's Meals</div>${mealsHTML}<button class="btn btn-secondary btn-sm" onclick="switchTab('meals')" style="width:100%;justify-content:center;margin-top:4px;">Plan meals →</button></div>
+    <div class="card card-sm"><div class="stat-label">Chores Due Today</div>${choresHTML}<button class="btn btn-secondary btn-sm" onclick="switchTab('chores')" style="width:100%;justify-content:center;margin-top:10px;">View chores →</button></div>
+    <div class="card card-sm"><div class="stat-label">Bills Due Soon</div>${billsHTML}<button class="btn btn-secondary btn-sm" onclick="switchTab('budget')" style="width:100%;justify-content:center;margin-top:10px;">View finances →</button></div>`;
+  // Row 3: Events | Grocery
+  const upcoming=DATA.events.filter(e=>e.date>=todayStr).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
+  const eventsHTML=upcoming.length?upcoming.map(e=>{const d=new Date(e.date+'T12:00:00'),isT=e.date===todayStr;return`<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border);"><div style="width:3px;border-radius:2px;background:${personColor(e.person)};flex-shrink:0;align-self:stretch;"></div><div style="flex:1;"><div style="font-size:14px;font-weight:500;">${e.title}</div><div style="font-size:12px;color:var(--text2);">${isT?'Today':d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}${e.time?' · '+e.time:''}</div></div><span class="badge ${personClass(e.person)}">${dn(e.person)}</span></div>`;}).join(''):`<div class="empty" style="padding:16px 0;"><div class="empty-msg">No upcoming events</div></div>`;
+  document.getElementById('overviewLower').innerHTML=`
+    <div class="card card-sm"><div class="stat-label">Upcoming Events</div>${eventsHTML}<button class="btn btn-secondary btn-sm" onclick="switchTab('calendar')" style="width:100%;justify-content:center;margin-top:10px;">Open calendar →</button></div>
+    <div class="card card-sm"><div class="stat-label">Grocery List</div><div style="font-family:var(--ff-d);font-size:32px;font-weight:500;margin-bottom:4px;">${DATA.grocery.filter(g=>!g.checked).length}</div><div style="font-size:13px;color:var(--text2);margin-bottom:12px;">items remaining</div>${DATA.grocery.filter(g=>!g.checked).slice(0,4).map(g=>`<div style="font-size:13px;padding:4px 0;border-bottom:1px solid var(--border);">${g.name}${g.quantity?`<span style='color:var(--text3);font-size:12px;'> — ${g.quantity}</span>`:''}</div>`).join('')}<button class="btn btn-secondary btn-sm" onclick="switchTab('grocery')" style="width:100%;justify-content:center;margin-top:10px;">View grocery →</button></div>`;
+}
+
+// ─── CHORE DUE LOGIC ──────────────────────────────────────────
+function isChoreDueToday(c){
+  const today=new Date(),ts=toDateStr(today),last=c.lastCompleted,dow=today.getDay();
+  switch(c.frequency){
+    case'Daily':return last!==ts;
+    case'Weekdays':return dow>0&&dow<6&&last!==ts;
+    case'Weekly':if(c.dayOfWeek!=null&&dow!==c.dayOfWeek)return false;if(!last)return true;return(today-new Date(last))>=7*86400000;
+    case'Bi-weekly':if(!last)return true;return(today-new Date(last))>=14*86400000;
+    case'Monthly':if(c.dayOfMonth!=null&&today.getDate()!==c.dayOfMonth)return false;if(!last)return true;const ld=new Date(last);return ld.getMonth()!==today.getMonth()||ld.getFullYear()!==today.getFullYear();
+    case'One-time':return!last;
+    default:return false;
+  }
+}
+
+// ─── CHORES ───────────────────────────────────────────────────
+let choreFilter='All';
+function renderChoreFilter(){document.getElementById('choreFilter').innerHTML=['All',...MEMBERS].map(f=>`<button class="filter-pill${choreFilter===f?' active':''}" onclick="setChoreFilter('${f}')">${f==='All'?'All':personDot(f)+' '+dn(f)}</button>`).join('');}
+function setChoreFilter(f){choreFilter=f;renderChoreFilter();renderChoreList();}
+function renderChoreList(){
+  const filtered=DATA.chores.filter(c=>choreFilter==='All'||c.assignee===choreFilter);
+  if(!filtered.length){document.getElementById('choreList').innerHTML='<div class="empty"><div class="empty-icon">✅</div><div class="empty-msg">No chores here</div></div>';return;}
+  const byP={};filtered.forEach(c=>{if(!byP[c.assignee])byP[c.assignee]=[];byP[c.assignee].push(c);});
+  let html='';
+  for(const p of MEMBERS){
+    if(!byP[p])continue;
+    html+=`<div class="card" style="margin-bottom:12px;padding:12px 0;"><div style="padding:4px 14px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;"><span class="badge ${personClass(p)}">${personDot(p)} ${dn(p)}</span><span style="font-size:12px;color:var(--text3);">⭐ ${DATA.points[p]?.allTime||0} pts all-time &nbsp;·&nbsp; ${DATA.points[p]?.week||0} this week</span></div><div class="chore-list">`;
+    byP[p].forEach(c=>{
+      const due=isChoreDueToday(c),done=c.lastCompleted===toDateStr(new Date()),pts=CHORE_PTS[c.frequency]||5;
+      html+=`<div class="chore-item${done?' done':''}"><div class="chore-check${done?' checked':''}" onclick="toggleChore('${c.id}')"></div><div class="chore-name">${c.name}</div><div class="chore-freq">${c.frequency}</div><span class="chore-pts-badge">+${pts}</span>${due&&!done?'<span class="due-badge">Due today</span>':''}<div class="chore-actions"><button class="action-btn del" onclick="deleteChore('${c.id}')">🗑</button></div></div>`;
+    });
+    html+=`</div></div>`;
+  }
+  document.getElementById('choreList').innerHTML=html;
+}
+function toggleChore(id){
+  const c=DATA.chores.find(c=>c.id===id);if(!c)return;
+  const ts=toDateStr(new Date()),was=c.lastCompleted===ts;
+  c.lastCompleted=was?null:ts;
+  ensurePointsReset();if(!DATA.points[c.assignee])DATA.points[c.assignee]={week:0,allTime:0,weekOf:getWeekMonday()};
+  const pts=CHORE_PTS[c.frequency]||5;
+  if(!was){DATA.points[c.assignee].week+=pts;DATA.points[c.assignee].allTime+=pts;}
+  else{DATA.points[c.assignee].week=Math.max(0,DATA.points[c.assignee].week-pts);DATA.points[c.assignee].allTime=Math.max(0,DATA.points[c.assignee].allTime-pts);}
+  saveData();renderChoreList();
+  const lb=document.getElementById('leaderboardContent');if(lb)lb.innerHTML=leaderboardHTML();
+}
+function deleteChore(id){if(!confirm('Delete this chore?'))return;DATA.chores=DATA.chores.filter(c=>c.id!==id);saveData();renderChoreList();}
+function openAddChore(){
+  openModal('Add Chore',`<form id="mForm">
+    <div class="form-group"><label class="form-label">Chore name</label><input class="form-input" name="name" placeholder="e.g. Mow the lawn" required></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Assigned to</label><select class="form-select" name="assignee">${MEMBERS.map(m=>`<option value="${m}">${dn(m)}</option>`).join('')}</select></div>
+      <div class="form-group"><label class="form-label">Frequency</label><select class="form-select" name="frequency">${CHORE_FREQS.map(f=>`<option>${f}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Add Chore</button></div>
+  </form>`);
+  document.getElementById('mForm').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);DATA.chores.push({id:uid(),name:fd.get('name'),assignee:fd.get('assignee'),frequency:fd.get('frequency'),lastCompleted:null});saveData();closeModal();renderChoreList();};
+}
+document.getElementById('resetChoresBtn').onclick=()=>{if(!confirm('Reset all completed chores?'))return;DATA.chores.forEach(c=>c.lastCompleted=null);saveData();renderChoreList();};
+
+// ─── GROCERY ──────────────────────────────────────────────────
+let groceryCatFilter='All';
+function renderGroceryFilter(){document.getElementById('groceryFilter').innerHTML=['All',...GROCERY_CATS].map(f=>`<button class="filter-pill${groceryCatFilter===f?' active':''}" onclick="setGroceryCatFilter('${f}')">${f}</button>`).join('');}
+function setGroceryCatFilter(f){groceryCatFilter=f;renderGroceryFilter();renderGroceryList();}
+function renderGroceryList(){
+  const filtered=DATA.grocery.filter(g=>groceryCatFilter==='All'||g.category===groceryCatFilter);
+  if(!filtered.length){document.getElementById('groceryList').innerHTML='<div class="empty"><div class="empty-icon">🛒</div><div class="empty-msg">List is empty</div></div>';return;}
+  const byCat={};filtered.forEach(g=>{if(!byCat[g.category])byCat[g.category]=[];byCat[g.category].push(g);});
+  let html='';
+  GROCERY_CATS.filter(c=>byCat[c]).forEach(cat=>{
+    html+=`<div class="grocery-cat-header">${cat}</div>`;
+    byCat[cat].forEach(g=>{html+=`<div class="grocery-item${g.checked?' checked':''}"><div class="grocery-check${g.checked?' checked':''}" onclick="toggleGrocery('${g.id}')"></div><div class="grocery-name">${g.name}</div>${g.quantity?`<div class="grocery-qty">${g.quantity}</div>`:''}<div class="chore-actions"><button class="action-btn del" onclick="deleteGrocery('${g.id}')">🗑</button></div></div>`;});
+  });
+  document.getElementById('groceryList').innerHTML=html;
+}
+function toggleGrocery(id){const i=DATA.grocery.find(g=>g.id===id);if(i){i.checked=!i.checked;saveData();renderGroceryList();}}
+function deleteGrocery(id){DATA.grocery=DATA.grocery.filter(g=>g.id!==id);saveData();renderGroceryList();}
+document.getElementById('clearCheckedBtn').onclick=()=>{DATA.grocery=DATA.grocery.filter(g=>!g.checked);saveData();renderGroceryList();};
+function openAddGrocery(){
+  window._gp={cat:'All',q:''};
+  window._gpItems=[];
+  window._gpCat=function(c){window._gp.cat=c;window._gpRender();};
+  window._gpSearch=function(q){window._gp.q=q;window._gpRender();};
+  window._gpToggle=function(i){
+    const it=window._gpItems[i];
+    const idx=DATA.grocery.findIndex(g=>g.name===it.n&&g.category===it.cat);
+    if(idx>=0){DATA.grocery.splice(idx,1);}else{DATA.grocery.push({id:uid(),name:it.n,category:it.cat,quantity:'',checked:false});}
+    saveData();renderGroceryList();window._gpRender();
+  };
+  window._gpAddCustom=function(){
+    const nameEl=document.getElementById('gpCustomName');
+    const catEl=document.getElementById('gpCustomCat');
+    const name=nameEl?.value.trim();
+    if(!name)return;
+    DATA.grocery.push({id:uid(),name,category:catEl?.value||'Other',quantity:'',checked:false});
+    saveData();if(nameEl)nameEl.value='';
+    renderGroceryList();window._gpRender();
+  };
+  window._gpRender=function(){
+    const catsEl=document.getElementById('gpCats'),gridEl=document.getElementById('gpGrid');
+    if(!catsEl||!gridEl)return;
+    const{cat,q}=window._gp;
+    catsEl.innerHTML=['All',...GROCERY_CATS].map(c=>`<button class="gp-cat-pill${cat===c?' active':''}" onclick="_gpCat('${c}')">${c}</button>`).join('');
+    let items=[];
+    GROCERY_CATS.forEach(c=>{
+      if(cat!=='All'&&cat!==c)return;
+      (GROCERY_SUGGESTIONS[c]||[]).forEach(item=>{
+        if(!q||item.n.toLowerCase().includes(q.toLowerCase()))items.push({...item,cat:c});
+      });
+    });
+    window._gpItems=items;
+    if(!items.length){gridEl.innerHTML=`<div class="empty" style="padding:24px 0;"><div class="empty-icon">🔍</div><div class="empty-msg">No items match "${q}"</div></div>`;return;}
+    gridEl.innerHTML=items.map((it,i)=>{
+      const added=DATA.grocery.some(g=>g.name===it.n&&g.category===it.cat);
+      return `<button class="gp-item${added?' gp-added':''}" onclick="_gpToggle(${i})">${it.e}<span class="gp-name">${it.n}</span>${added?'<span class="gp-check-icon">✓</span>':''}</button>`;
+    }).join('');
+  };
+  openModal('Add to Grocery List',`
+    <input class="gp-search" id="gpSearch" placeholder="🔍  Search items…" oninput="_gpSearch(this.value)" autocomplete="off">
+    <div class="gp-cats" id="gpCats"></div>
+    <div class="gp-grid" id="gpGrid"></div>
+    <div class="gp-divider">or add custom item</div>
+    <div class="gp-custom">
+      <input class="form-input gp-custom-input" id="gpCustomName" placeholder="Item name" onkeydown="if(event.key==='Enter')_gpAddCustom()">
+      <select class="form-select gp-custom-cat" id="gpCustomCat">${GROCERY_CATS.map(c=>`<option>${c}</option>`).join('')}</select>
+      <button class="btn btn-secondary btn-sm" onclick="_gpAddCustom()">+ Add</button>
+    </div>
+    <div class="form-actions" style="margin-top:20px;">
+      <button class="btn btn-primary" onclick="closeModal()">Done</button>
+    </div>`,true);
+  window._gpRender();
+}
+
+// ─── MEALS ────────────────────────────────────────────────────
+let mealWeekOffset=0;
+function getMealWeekDates(offset){
+  const today=new Date(),dow=today.getDay(),anchor=new Date(today);
+  if(SETTINGS.weekStartMonday){anchor.setDate(today.getDate()-dow+(dow===0?-6:1)+offset*7);}
+  else{anchor.setDate(today.getDate()-dow+offset*7);}
+  return Array.from({length:7},(_,i)=>{const d=new Date(anchor);d.setDate(anchor.getDate()+i);return d;});
+}
+function renderMeals(){
+  const dates=getMealWeekDates(mealWeekOffset),ts=toDateStr(new Date());
+  const start=dates[0].toLocaleDateString('en-US',{month:'short',day:'numeric'}),end=dates[6].toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  document.getElementById('weekLabel').textContent=`${start} – ${end}`;
+  const dayNames=SETTINGS.weekStartMonday?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  document.getElementById('mealGrid').innerHTML=dates.map((d,i)=>{
+    const ds=toDateStr(d),meals=DATA.meals[ds]||{},isToday=ds===ts;
+    return`<div class="meal-day-card${isToday?' today-card':''}"><div class="meal-day-name">${dayNames[i]}</div><div class="meal-day-date">${d.getDate()}</div>${['breakfast','lunch','dinner'].map(s=>`<div class="meal-slot"><div class="meal-slot-label">${s}</div><div class="meal-slot-value${meals[s]?'':' empty'}" onclick="editMealSlot('${ds}','${s}',this)">${meals[s]||'Tap to add…'}</div></div>`).join('')}</div>`;
+  }).join('');
+}
+function editMealSlot(ds,slot,el){
+  const cur=(DATA.meals[ds]||{})[slot]||'';
+  el.contentEditable=true;el.classList.remove('empty');el.classList.add('editing');el.textContent=cur;el.focus();
+  const r=document.createRange();r.selectNodeContents(el);window.getSelection().removeAllRanges();window.getSelection().addRange(r);
+  const save=()=>{el.contentEditable=false;el.classList.remove('editing');const v=el.textContent.trim();if(!DATA.meals[ds])DATA.meals[ds]={};DATA.meals[ds][slot]=v;el.textContent=v||'Tap to add…';if(!v)el.classList.add('empty');saveData();};
+  el.onblur=save;el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el.blur();}};
+}
+document.getElementById('prevWeekBtn').onclick=()=>{mealWeekOffset--;renderMeals();};
+document.getElementById('nextWeekBtn').onclick=()=>{mealWeekOffset++;renderMeals();};
+document.getElementById('thisWeekBtn').onclick=()=>{mealWeekOffset=0;renderMeals();};
+
+// ─── CALENDAR ─────────────────────────────────────────────────
+let calDate=new Date(),calSelected=toDateStr(new Date());
+function renderCalendar(){
+  const yr=calDate.getFullYear(),mo=calDate.getMonth();
+  document.getElementById('calMonthLabel').textContent=calDate.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const first=new Date(yr,mo,1),last=new Date(yr,mo+1,0),startDow=first.getDay(),ts=toDateStr(new Date());
+  let cells='';
+  ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d=>cells+=`<div class="cal-weekday">${d}</div>`);
+  for(let i=0;i<startDow;i++){const d=new Date(yr,mo,1-startDow+i);cells+=`<div class="cal-cell other-month" onclick="selectCalDate('${toDateStr(d)}')"><div class="cal-day-num">${d.getDate()}</div></div>`;}
+  for(let day=1;day<=last.getDate();day++){
+    const ds=`${yr}-${String(mo+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const evts=DATA.events.filter(e=>e.date===ds);
+    cells+=`<div class="cal-cell${ds===ts?' today-cell':''}${ds===calSelected?' selected-cell':''}" onclick="selectCalDate('${ds}')"><div class="cal-day-num">${day}</div><div class="cal-events-dots">${evts.slice(0,4).map(e=>`<div class="cal-event-dot" style="background:${personColor(e.person)}" title="${e.title}"></div>`).join('')}</div>${evts.slice(0,2).map(e=>`<div class="cal-event-pill" style="background:${personColor(e.person)}22;color:${personColor(e.person)};">${e.title}</div>`).join('')}</div>`;
+  }
+  const filled=startDow+last.getDate(),trailing=filled%7===0?0:7-filled%7;
+  for(let i=1;i<=trailing;i++){const d=new Date(yr,mo+1,i);cells+=`<div class="cal-cell other-month" onclick="selectCalDate('${toDateStr(d)}')"><div class="cal-day-num">${d.getDate()}</div></div>`;}
+  document.getElementById('calGrid').innerHTML=cells;renderCalSidebar();
+}
+function selectCalDate(ds){calSelected=ds;renderCalendar();}
+function renderCalSidebar(){
+  const selEvts=DATA.events.filter(e=>e.date===calSelected).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  const upcoming=DATA.events.filter(e=>e.date>=toDateStr(new Date())).sort((a,b)=>a.date.localeCompare(b.date));
+  const d=new Date(calSelected+'T12:00:00'),label=calSelected===toDateStr(new Date())?'Today':d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  document.getElementById('calSidebarTitle').textContent=selEvts.length?`${label} (${selEvts.length})`:label;
+  const list=selEvts.length?selEvts:upcoming.slice(0,8);
+  if(!list.length){document.getElementById('calEventList').innerHTML='<div class="empty"><div class="empty-msg">No events</div></div>';return;}
+  document.getElementById('calEventList').innerHTML=`<div class="event-list">${list.map(e=>{const ed=new Date(e.date+'T12:00:00'),dl=e.date===toDateStr(new Date())?'Today':ed.toLocaleDateString('en-US',{month:'short',day:'numeric'});return`<div class="event-item"><div class="event-color-bar" style="background:${personColor(e.person)};"></div><div style="flex:1;"><div class="event-title">${e.title}</div><div class="event-meta">${selEvts.length?'':`${dl} · `}${e.time||'All day'}${e.notes?'<br>'+e.notes:''}</div><span class="badge ${personClass(e.person)}" style="margin-top:4px;">${personDot(e.person)} ${dn(e.person)}</span></div><div class="event-actions"><button class="action-btn del" onclick="deleteEvent('${e.id}')">🗑</button></div></div>`;}).join('')}</div>`;
+}
+function deleteEvent(id){DATA.events=DATA.events.filter(e=>e.id!==id);saveData();renderCalendar();}
+function openAddEvent(prefillDate){
+  const today=toDateStr(new Date());
+  openModal('Add Event',`<form id="mForm">
+    <div class="form-group"><label class="form-label">Event title</label><input class="form-input" name="title" placeholder="e.g. Ollie's soccer game" required></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Date</label><input class="form-input" name="date" type="date" value="${prefillDate||calSelected||today}" required></div><div class="form-group"><label class="form-label">Time (optional)</label><input class="form-input" name="time" type="time"></div></div>
+    <div class="form-group"><label class="form-label">Who</label><select class="form-select" name="person">${MEMBERS.map(m=>`<option value="${m}">${dn(m)}</option>`).join('')}<option value="Family">Family</option></select></div>
+    <div class="form-group"><label class="form-label">Notes (optional)</label><input class="form-input" name="notes" placeholder="Location, details…"></div>
+    <div class="form-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Add Event</button></div>
+  </form>`);
+  document.getElementById('mForm').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target),t=fd.get('time');DATA.events.push({id:uid(),title:fd.get('title'),date:fd.get('date'),time:t?t.replace(/^(\d+):(\d+)$/,(_,h,mn)=>{const hh=+h;return`${hh%12||12}:${mn} ${hh>=12?'PM':'AM'}`;}):'',person:fd.get('person'),notes:fd.get('notes')});saveData();closeModal();renderCalendar();};
+}
+document.getElementById('prevMonthBtn').onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCalendar();};
+document.getElementById('nextMonthBtn').onclick=()=>{calDate.setMonth(calDate.getMonth()+1);renderCalendar();};
+document.getElementById('todayMonthBtn').onclick=()=>{calDate=new Date();calSelected=toDateStr(new Date());renderCalendar();};
+
+// ─── BUDGET ───────────────────────────────────────────────────
+function renderBudget(){
+  const b=DATA.budget,tb=b.bills.reduce((s,bl)=>s+bl.amount,0),tt=b.transactions.reduce((s,t)=>s+(t.type==='expense'?t.amount:0),0),te=tb+tt,inc=b.monthlyIncome,rem=inc-te,pct=inc>0?Math.min(100,te/inc*100):0;
+  document.getElementById('budgetSummary').innerHTML=`<div class="budget-stat"><div class="budget-stat-label">Monthly Income</div><div class="budget-stat-value" style="cursor:pointer;" onclick="editIncome()">${fmt(inc)} <span style="font-size:14px;color:var(--text3);">✎</span></div></div><div class="budget-stat"><div class="budget-stat-label">Total Expenses</div><div class="budget-stat-value">${fmt(te)}</div></div><div class="budget-stat"><div class="budget-stat-label">Remaining</div><div class="budget-stat-value ${rem>=0?'positive':'negative'}">${rem>=0?'':'-'}${fmt(rem)}</div></div>`;
+  const bar=document.getElementById('budgetBar');bar.style.width=pct+'%';bar.className='progress-bar-fill'+(pct>90?' danger':pct>70?' warning':'');
+  document.getElementById('budgetBarLeft').textContent=`${Math.round(pct)}% spent`;document.getElementById('budgetBarRight').textContent=`${fmt(rem)} left`;
+  const paid=b.bills.filter(bl=>bl.paid).length;document.getElementById('billsPaidLabel').textContent=`${paid}/${b.bills.length} paid`;
+  document.getElementById('billsList').innerHTML=b.bills.length?b.bills.map(bl=>`<div class="bill-item"><div style="flex:1;"><div class="bill-name">${bl.name}</div><div class="bill-due">Due day ${bl.dueDay}${bl.category?' · '+bl.category:''}</div></div><div class="bill-amount">${fmt(bl.amount)}</div><button class="bill-paid-toggle${bl.paid?' paid':''}" onclick="toggleBill('${bl.id}')"></button><button class="action-btn del" onclick="deleteBill('${bl.id}')">🗑</button></div>`).join(''):`<div class="empty"><div class="empty-msg">No bills added</div></div>`;
+  const txs=[...b.transactions].sort((a,b_)=>b_.date.localeCompare(a.date)).slice(0,20);
+  document.getElementById('transactionList').innerHTML=txs.length?txs.map(t=>`<div class="tx-item"><div style="flex:1;"><div class="tx-name">${t.name}</div><div class="tx-date">${new Date(t.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div></div><div class="tx-amount ${t.type}">${t.type==='income'?'+':'-'}${fmt(t.amount)}</div><button class="action-btn del" onclick="deleteTx('${t.id}')">🗑</button></div>`).join(''):`<div class="empty"><div class="empty-msg">No transactions yet</div></div>`;
+}
+function toggleBill(id){const b=DATA.budget.bills.find(b=>b.id===id);if(b){b.paid=!b.paid;saveData();renderBudget();}}
+function deleteBill(id){if(!confirm('Delete this bill?'))return;DATA.budget.bills=DATA.budget.bills.filter(b=>b.id!==id);saveData();renderBudget();}
+function deleteTx(id){DATA.budget.transactions=DATA.budget.transactions.filter(t=>t.id!==id);saveData();renderBudget();}
+function editIncome(){const v=prompt('Monthly income:',DATA.budget.monthlyIncome);if(v!==null&&!isNaN(+v)){DATA.budget.monthlyIncome=+v;saveData();renderBudget();}}
+function openAddBill(){
+  openModal('Add Bill',`<form id="mForm">
+    <div class="form-row"><div class="form-group"><label class="form-label">Bill name</label><input class="form-input" name="name" placeholder="e.g. Car payment" required></div><div class="form-group"><label class="form-label">Amount</label><input class="form-input" name="amount" type="number" min="0" step="0.01" placeholder="0.00" required></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Due day of month</label><input class="form-input" name="dueDay" type="number" min="1" max="31" placeholder="1–31" required></div><div class="form-group"><label class="form-label">Category</label><input class="form-input" name="category" placeholder="e.g. Utilities"></div></div>
+    <div class="form-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Add Bill</button></div>
+  </form>`);
+  document.getElementById('mForm').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);DATA.budget.bills.push({id:uid(),name:fd.get('name'),amount:+fd.get('amount'),dueDay:+fd.get('dueDay'),category:fd.get('category'),paid:false});saveData();closeModal();renderBudget();};
+}
+function openAddTransaction(){
+  const today=toDateStr(new Date());
+  openModal('Add Transaction',`<form id="mForm">
+    <div class="form-group"><label class="form-label">Description</label><input class="form-input" name="name" placeholder="e.g. Grocery run" required></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Amount</label><input class="form-input" name="amount" type="number" min="0" step="0.01" placeholder="0.00" required></div><div class="form-group"><label class="form-label">Date</label><input class="form-input" name="date" type="date" value="${today}" required></div></div>
+    <div class="form-group"><label class="form-label">Type</label><select class="form-select" name="type"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+    <div class="form-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Add</button></div>
+  </form>`);
+  document.getElementById('mForm').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);DATA.budget.transactions.push({id:uid(),name:fd.get('name'),amount:+fd.get('amount'),date:fd.get('date'),type:fd.get('type')});saveData();closeModal();renderBudget();};
+}
+
+// ─── MODAL ────────────────────────────────────────────────────
+function openModal(title,body,wide){const box=document.querySelector('.modal-box');box.style.maxWidth=wide?'560px':'';document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;document.getElementById('modal').classList.add('open');}
+function closeModal(){document.getElementById('modal').classList.remove('open');document.querySelector('.modal-box').style.maxWidth='';}
+function handleModalClick(e){if(e.target===document.getElementById('modal'))closeModal();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeSettings();}});
+
+// ─── INIT ─────────────────────────────────────────────────────
+applyTheme();
+ensurePointsReset();
+renderOverview();
+renderChoreFilter();renderChoreList();
+renderGroceryFilter();renderGroceryList();
+renderMeals();
+renderCalendar();
+renderBudget();
+</script>
+</body>
+</html>
